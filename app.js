@@ -664,7 +664,7 @@ function chartSVG(kid, indKey, selectedId) {
 /* ---------------- views ---------------- */
 function topbar(title, back, titleAction) {
   return '<div class="topbar">' +
-    (back ? '<a class="back" href="#" data-action="nav-kids" aria-label="Back">‹</a>' : '') +
+    (back ? '<button type="button" class="back" data-action="nav-kids" aria-label="Back">‹</button>' : '') +
     '<h1' + (titleAction ? ' data-action="' + titleAction + '" style="cursor:pointer"' : '') + '>' + esc(title) + '</h1>' +
     (view.name === 'kids'
       ? '<button class="iconbtn settingsbtn" data-action="nav-settings" aria-label="Settings"><span aria-hidden="true">&#x2699;&#xFE0E;</span></button>'
@@ -683,11 +683,11 @@ function kidsView() {
     h += DB.kids.map(function (k) {
       const n = kidMeasurements(k.id).length;
       const photo = PHOTOS[k.id];
-      return '<a class="kidrow" href="#" data-action="nav-kid" data-id="' + k.id + '">' +
+      return '<button type="button" class="kidrow" data-action="nav-kid" data-id="' + k.id + '">' +
         '<span class="avatar">' + (photo ? '<img src="' + photo + '" alt="">' : (k.sex === 'boy' ? '👦' : '👧')) + '</span>' +
         '<span><span class="name">' + esc(k.name) + '</span>' +
         '<div class="sub">' + esc(ageString(k.birth)) + ' old · ' + n + ' measurement' + (n === 1 ? '' : 's') + '</div></span>' +
-        '<span class="chev">›</span></a>';
+        '<span class="chev">›</span></button>';
     }).join('');
   }
   h += '<p class="caption footnote">Data is stored only on this device. Back it up from Settings → Export.</p>';
@@ -1127,6 +1127,7 @@ function handleImport(input) {
 }
 
 /* ---------------- boot ---------------- */
+let userInteracted = false; // set on first tap; gates the SW-update reload below
 if (typeof document !== 'undefined') {
   DB = loadDB();
   SYNC = loadSync();
@@ -1139,6 +1140,7 @@ if (typeof document !== 'undefined') {
     else if (mq.addListener) mq.addListener(onChange);
   }
   document.addEventListener('click', function (e) {
+    userInteracted = true;
     const el = e.target.closest('[data-action]');
     if (!el) return;
     const fn = Actions[el.dataset.action];
@@ -1189,8 +1191,15 @@ if (typeof document !== 'undefined') {
         if (reg && reg.update) reg.update();
       }).catch(function () {});
       // A new service worker just took over: reload once so the new code runs.
+      // Never yank the user mid-task, and never more than once per session —
+      // the network-first shell picks up new code on the next launch anyway.
       navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (hadController && !modal) window.location.reload();
+        if (!hadController || modal || userInteracted) return;
+        try {
+          if (sessionStorage.getItem('sprout.swReloaded')) return;
+          sessionStorage.setItem('sprout.swReloaded', '1');
+        } catch (e) {}
+        window.location.reload();
       });
     });
   }

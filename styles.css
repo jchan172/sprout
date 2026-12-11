@@ -47,7 +47,7 @@ body {
 /* header */
 .topbar { display: flex; align-items: center; gap: 10px; padding: 18px 0 6px; }
 .topbar h1 { font-size: 26px; margin: 0; flex: 1; letter-spacing: -0.3px; }
-.topbar .back { font-size: 22px; text-decoration: none; color: var(--blue); padding: 4px 8px 4px 0; }
+.topbar .back { background: none; border: 0; font: inherit; font-size: 22px; color: var(--blue); padding: 4px 8px 4px 0; cursor: pointer; }
 .kidcycle { cursor: pointer; display: flex; align-items: center; gap: 8px; }
 .cycledown { display: block; width: 22px; height: 22px; flex: none; transform: translateY(4px); }
 .homebtn { background: none; border: 0; margin: 0; padding: 8px 2px 8px 8px; cursor: pointer;
@@ -70,8 +70,9 @@ body {
 .caption { font-size: 11.5px; color: var(--muted); }
 
 /* kid rows */
-.kidrow { display: flex; align-items: center; gap: 12px; background: var(--card);
-  border-radius: var(--radius); padding: 14px 16px; margin: 10px 0; text-decoration: none; color: inherit; }
+.kidrow { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; font: inherit;
+  text-align: left; cursor: pointer; background: var(--card);
+  border-radius: var(--radius); padding: 14px 16px; margin: 10px 0; color: inherit; }
 .kidrow:active { background: var(--press); }
 .kidrow .avatar { width: 48px; height: 48px; border-radius: 50%; overflow: hidden; flex: none;
   display: flex; align-items: center; justify-content: center; font-size: 28px; background: var(--avatar-bg); }
